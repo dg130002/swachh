@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f6f9" id="metaThemeColor" />
+  <title>SWACHH — Attendance Log</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SWACHH" />
+  <meta name="robots" content="noindex, nofollow" />
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>SWACHH</h1>
+          <span>Attendance Log</span>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <button type="button" data-tab="today" class="active">Today</button>
+        <button type="button" data-tab="weekly">Weekly</button>
+        <button type="button" data-tab="notes">Notes</button>
+        <button type="button" data-tab="stats">Stats</button>
+        <button type="button" data-tab="backup">Backup</button>
+      </nav>
+
+      <div class="header-right">
+        <button type="button" id="headerOverallPill" class="header-stat-pill tabular" title="View Overall Attendance Stats">—</button>
+        <button type="button" id="quickThemeBtn" class="icon-btn" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ==================== TAB 1: TODAY / DAY-WISE ==================== -->
+    <section id="tab-today" class="tab-panel active" aria-label="Day-Wise Attendance">
+      <div class="card card-compact">
+        <div class="date-nav-top">
+          <button type="button" id="prevDayBtn" class="nav-arrow-btn" aria-label="Previous Day">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Prev Day</span>
+          </button>
+          <div class="date-picker-wrap" id="datePickerWrap">
+            <div class="date-picker-main tabular">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span id="formattedDateLabel">—</span>
+            </div>
+            <div class="date-picker-sub">Tap to pick date</div>
+            <input type="date" id="dateInput" class="date-native-input" aria-label="Select Date" />
+          </div>
+          <button type="button" id="nextDayBtn" class="nav-arrow-btn" aria-label="Next Day">
+            <span>Next Day</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <div class="date-nav-bottom">
+          <div class="weekday-title-group">
+            <span class="weekday-name" id="weekdayLabel">—</span>
+            <span class="pill pill-blue" id="todayBadge" style="display:none;">Today</span>
+            <span class="pill pill-locked" id="dayHeaderLockBadge" style="display:none;">🔒 Verified &amp; Locked</span>
+          </div>
+          <button type="button" id="jumpTodayBtn" class="jump-today-btn" style="display:none;">Jump to Today</button>
+        </div>
+      </div>
+
+      <div class="notice-banner amber" id="outsideSemesterBanner" role="status">
+        <div class="notice-left">
+          <span>⚠️ <span id="outsideSemesterText">Outside semester dates</span></span>
+        </div>
+        <button type="button" class="btn btn-sm" id="jumpIntoSemesterBtn">Return to Semester</button>
+      </div>
+
+      <div class="notice-banner green" id="lockedDayBanner" role="status">
+        <div class="notice-left">
+          <span>🔒 Attendance verified &amp; locked by <strong id="lockedBannerCrName"></strong>. Class topic notes, exam tags &amp; daily note stay editable anytime for revision.</span>
+        </div>
+      </div>
+
+      <div class="day-summary-bar" id="daySummaryBar"></div>
+
+      <div class="quick-actions" id="quickActionsBar">
+        <button type="button" class="quick-btn q-green" id="markAllAttendedBtn">✓ Mark All Attended</button>
+        <button type="button" class="quick-btn q-red" id="markAllAbsentBtn">✕ Mark All Absent</button>
+        <button type="button" class="quick-btn q-gray" id="markAllCancelledBtn">⊘ Day Holiday / Cancelled</button>
+        <button type="button" class="quick-btn q-clear" id="clearDayBtn">Clear Day</button>
+      </div>
+
+      <div id="dayClassContainer" class="class-list"></div>
+
+      <button type="button" id="openExtraModalBtn" class="add-extra-btn">+ Add Extra / Substitute Class</button>
+
+      <!-- General / Clinical Study Notes for This Date (Always Editable) -->
+      <div class="day-extra-notes-card" id="dayGeneralNotesWrap">
+        <div class="card-title-row" style="margin-bottom:8px;">
+          <div class="daily-note-label">📌 General / Clinical Study Notes</div>
+          <button type="button" class="btn btn-sm" id="openGeneralNoteBtn">+ Add Study Note</button>
+        </div>
+        <div id="dayGeneralNotesList" class="day-general-notes-list"></div>
+      </div>
+
+      <div class="daily-note-card">
+        <div class="daily-note-header">
+          <label for="dailyNoteInput" class="daily-note-label">Quick Daily Remark (Editable Anytime)</label>
+          <span class="note-saved-ind" id="noteSavedInd">Saved</span>
+        </div>
+        <textarea id="dailyNoteInput" class="text-input textarea-input" rows="2" maxlength="2000" placeholder="e.g., Clinical posting remarks, assignment due dates, seminar summary..."></textarea>
+      </div>
+
+      <!-- CR Verification & Permanent Lock Card -->
+      <div class="cr-verify-card" id="crVerifyCard">
+        <div class="card-title-row">
+          <div class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Class Representative (CR) Verification &amp; Lock</span>
+          </div>
+          <span class="pill pill-locked" id="crCardStatusPill" style="display:none;">🔒 Verified &amp; Locked</span>
+        </div>
+
+        <div id="crFutureState" style="display:none;">
+          <div class="helper-banner neutral" style="margin-top:0;">
+            <span>CR Verification &amp; Lock is available for today and past dates only.</span>
+          </div>
+        </div>
+
+        <div id="crUnlockedState">
+          <p class="card-subtitle" style="margin-bottom:12px;">
+            Sign on the same day or any past day later. Once locked, attendance marks and extra classes can never be changed (study notes remain editable).
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="crNameInput">Class Representative (CR) Name</label>
+            <input type="text" id="crNameInput" class="text-input" maxlength="80" placeholder="Enter CR full name..." />
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <div class="sig-pad-header">
+              <label class="form-label" style="margin-bottom:0;">CR Signature (Finger or Mouse)</label>
+              <button type="button" class="btn btn-sm" id="clearSignatureBtn">Clear Signature</button>
+            </div>
+            <div class="sig-pad-container" id="sigPadContainer">
+              <canvas id="sigPadCanvas" class="sig-pad-canvas"></canvas>
+              <div class="sig-baseline"></div>
+              <div class="sig-pad-hint" id="sigPadHint"><span>Sign here with finger or mouse</span></div>
+            </div>
+          </div>
+          <label class="cr-checkbox-row" for="crConfirmCheckbox">
+            <input type="checkbox" id="crConfirmCheckbox" />
+            <span>I confirm these attendance entries are accurate</span>
+          </label>
+          <button type="button" id="signAndLockBtn" class="btn btn-green btn-block" style="min-height:46px;font-size:14px;">
+            🔒 Sign &amp; Lock Day
+          </button>
+        </div>
+
+        <div id="crLockedState" style="display:none;">
+          <div class="cr-locked-sig-box">
+            <img id="crLockedSigImg" class="cr-locked-sig-img" alt="CR Verified Signature" />
+          </div>
+          <div class="cr-locked-meta">
+            <div class="cr-meta-box">
+              <div class="cr-meta-lbl">Verified By (CR)</div>
+              <div class="cr-meta-val" id="crLockedNameVal">—</div>
+            </div>
+            <div class="cr-meta-box">
+              <div class="cr-meta-lbl">Signed &amp; Locked At</div>
+              <div class="cr-meta-val tabular" id="crLockedTimeVal">—</div>
+            </div>
+          </div>
+          <p class="card-subtitle" style="margin-top:10px;">Attendance for this date is permanently verified and locked.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: WEEK-WISE ==================== -->
+    <section id="tab-weekly" class="tab-panel" aria-label="Week-Wise Attendance">
+      <div class="card card-compact">
+        <div class="week-nav-row">
+          <button type="button" id="prevWeekBtn" class="nav-arrow-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Prev Week</span>
+          </button>
+          <button type="button" id="currWeekBtn" class="btn">Current Week</button>
+          <button type="button" id="nextWeekBtn" class="nav-arrow-btn">
+            <span>Next Week</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <div class="week-range-display">
+          <div style="margin-bottom:4px;"><span class="pill pill-blue tabular" id="weekCounterBadge">Week 1 of 36</span></div>
+          <div class="week-range-dates tabular" id="weekRangeLabel">—</div>
+          <div class="card-subtitle" style="margin-top:2px;">Monday to Saturday Schedule (Tap any day to open)</div>
+        </div>
+      </div>
+
+      <!-- View Full Mon–Sat Routine Dropdown -->
+      <div class="card card-compact">
+        <button type="button" class="accordion-trigger" id="routineToggleBtn" aria-expanded="false" aria-controls="routineDropdownBody">
+          <span class="accordion-left">
+            <span class="accordion-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="22"/></svg>
+            </span>
+            <span>
+              <span class="card-title" style="font-size:14px;">View Full Mon–Sat Routine</span>
+              <span class="card-subtitle">Check entire weekly timetable &amp; faculty anytime (33 classes/week)</span>
+            </span>
+          </span>
+          <svg class="accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div class="accordion-body" id="routineDropdownBody">
+          <div class="filter-chip-row" id="routineDayChips">
+            <button type="button" class="filter-chip active" data-rday="all">All (Mon–Sat)</button>
+            <button type="button" class="filter-chip" data-rday="1">Mon</button>
+            <button type="button" class="filter-chip" data-rday="2">Tue</button>
+            <button type="button" class="filter-chip" data-rday="3">Wed</button>
+            <button type="button" class="filter-chip" data-rday="4">Thu</button>
+            <button type="button" class="filter-chip" data-rday="5">Fri</button>
+            <button type="button" class="filter-chip" data-rday="6">Sat</button>
+          </div>
+          <div class="routine-load-bar tabular" id="routineLoadBar"></div>
+          <div id="fullRoutineContainer"></div>
+        </div>
+      </div>
+
+      <div class="notice-banner amber" id="weekOutsideSemBanner" role="status">
+        <div class="notice-left"><span>⚠️ <span id="weekOutsideSemText">Outside semester dates</span></span></div>
+      </div>
+
+      <div class="card week-summary-card" id="weekSummaryCard"></div>
+      <div class="section-label">Day-by-Day Breakdown</div>
+      <div class="week-day-list" id="weekDaysContainer"></div>
+    </section>
+
+    <!-- ==================== TAB 3: STUDY NOTES & SYLLABUS ==================== -->
+    <section id="tab-notes" class="tab-panel" aria-label="Study Notes and Syllabus">
+      <div class="card card-compact">
+        <div class="card-title-row" style="margin-bottom:10px;">
+          <div>
+            <div class="card-title">Study Notes &amp; Syllabus</div>
+            <div class="card-subtitle">Track topics taught, exam priority &amp; revision readiness</div>
+          </div>
+          <div class="notes-head-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="addNoteFromNotesBtn">+ Add Note</button>
+            <button type="button" class="btn btn-sm" id="printRevisionBtn" title="Open printable revision sheet grouped by subject">🖨️ Print / PDF</button>
+            <button type="button" class="btn btn-sm" id="exportNotesTxtBtn" title="Download filtered notes as a text file">📄 .TXT</button>
+          </div>
+        </div>
+
+        <!-- Live Readiness Counter Bar -->
+        <div class="readiness-bar tabular" id="notesReadinessBar"></div>
+
+        <!-- Instant Search -->
+        <div class="search-input-wrap" style="margin-top:10px;">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="notesSearchInput" class="text-input search-input" placeholder="Search topic, summary, teacher (e.g., Colles, Stroke, Gait)..." />
+          <button type="button" id="clearNotesSearchBtn" class="search-clear-btn" style="display:none;" aria-label="Clear search">✕</button>
+        </div>
+
+        <!-- Subject Filter Chips -->
+        <div class="filter-chip-row" id="notesSubjectChips" style="margin-top:10px;">
+          <button type="button" class="filter-chip active" data-nsub="all">All</button>
+          <button type="button" class="filter-chip" data-nsub="ortho">Ortho</button>
+          <button type="button" class="filter-chip" data-nsub="surgery">Surg</button>
+          <button type="button" class="filter-chip" data-nsub="dpr">DPR</button>
+          <button type="button" class="filter-chip" data-nsub="neuro">Neuro</button>
+          <button type="button" class="filter-chip" data-nsub="genmed">GenMed</button>
+          <button type="button" class="filter-chip" data-nsub="general">General / Daily</button>
+        </div>
+
+        <!-- Revision & Exam Priority Chips -->
+        <div class="filter-chip-row" id="notesStatusChips" style="margin-top:7px;">
+          <button type="button" class="filter-chip active" data-nstatus="all">All Status</button>
+          <button type="button" class="filter-chip chip-exam" data-nstatus="important">🔥 Exam Important</button>
+          <button type="button" class="filter-chip" data-nstatus="needs_rev">Pending / Revising</button>
+          <button type="button" class="filter-chip" data-nstatus="ready">✓ Ready</button>
+        </div>
+
+        <!-- Month Filter + View Mode Toggle -->
+        <div class="notes-toolbar-row">
+          <select id="notesMonthFilter" class="select-input notes-month-select" aria-label="Filter Notes by Month">
+            <option value="all">All Months</option>
+          </select>
+          <div class="mini-segmented" id="notesViewToggle" role="tablist" aria-label="Notes Grouping Mode">
+            <button type="button" class="mini-seg-btn active" data-nview="day" role="tab" aria-selected="true">Day-Wise</button>
+            <button type="button" class="mini-seg-btn" data-nview="subject" role="tab" aria-selected="false">By Subject</button>
+          </div>
+        </div>
+        <div class="notes-subcount-row">
+          <span class="card-subtitle tabular" id="notesCountLabel">0 topics</span>
+          <span class="card-subtitle">Tap any status badge to update progress</span>
+        </div>
+      </div>
+
+      <div id="notesFeedContainer" class="notes-feed"></div>
+    </section>
+
+    <!-- ==================== TAB 4: STATS & SIMULATOR ==================== -->
+    <section id="tab-stats" class="tab-panel" aria-label="Attendance Statistics">
+      <div class="card card-compact">
+        <div class="card-title-row" style="margin-bottom:8px;">
+          <div class="card-title" style="font-size:13.5px;">Date Range Filter</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="card-subtitle tabular" id="statsFilterSummaryLabel">Full Semester</span>
+            <button type="button" class="btn btn-sm" id="copySummaryBtn" title="Copy formatted attendance summary">📋 Copy Summary</button>
+          </div>
+        </div>
+        <div class="filter-chip-row" id="statsFilterChips">
+          <button type="button" class="filter-chip active" data-filter="semester">Full Semester</button>
+          <button type="button" class="filter-chip" data-filter="month">This Month</button>
+          <button type="button" class="filter-chip" data-filter="last30">Last 30 Days</button>
+          <button type="button" class="filter-chip" data-filter="custom">Custom Range</button>
+        </div>
+        <div class="custom-range-grid" id="customRangeInputs">
+          <div>
+            <label class="form-label" for="statsCustomStart">From Date</label>
+            <input type="date" id="statsCustomStart" class="text-input tabular" />
+          </div>
+          <div>
+            <label class="form-label" for="statsCustomEnd">To Date</label>
+            <input type="date" id="statsCustomEnd" class="text-input tabular" />
+          </div>
+        </div>
+      </div>
+
+      <div class="insights-grid" id="quickInsightsGrid"></div>
+
+      <div class="card" id="overallStatsCard"></div>
+
+      <!-- Subject-Wise Bar Chart -->
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title">Subject-Wise Attendance Chart</div>
+            <div class="card-subtitle">Dashed line shows your Target % threshold</div>
+          </div>
+          <span class="pill pill-blue tabular" id="barChartTargetBadge">Target 75%</span>
+        </div>
+        <div id="subjectBarChartContainer"></div>
+      </div>
+
+      <!-- Week-by-Week Trend Chart -->
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title">Week-by-Week Attendance Trend</div>
+            <div class="card-subtitle">Tap any dot to inspect weekly attendance %</div>
+          </div>
+        </div>
+        <div class="trend-tooltip-strip tabular" id="trendTooltipStrip">
+          <span>Weekly % progression across logged weeks</span>
+        </div>
+        <div id="weeklyTrendChartContainer"></div>
+      </div>
+
+      <!-- Interactive Monthly Calendar -->
+      <div class="card">
+        <div class="cal-header-row">
+          <button type="button" class="icon-btn" id="calPrevMonthBtn" aria-label="Previous Month">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div style="text-align:center;">
+            <div class="cal-month-title" id="calMonthTitle">—</div>
+            <div class="card-subtitle">Tap any day to jump to Day-Wise Log</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="btn btn-sm" id="calTodayBtn">Today</button>
+            <button type="button" class="icon-btn" id="calNextMonthBtn" aria-label="Next Month">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="cal-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <div class="cal-grid" id="monthlyCalendarGrid"></div>
+        <div class="cal-legend">
+          <span class="cal-legend-item"><span class="legend-dot" style="background:var(--green);"></span>Safe (≥ Target)</span>
+          <span class="cal-legend-item"><span class="legend-dot" style="background:var(--red);"></span>Below Target</span>
+          <span class="cal-legend-item"><span class="legend-dot" style="background:var(--gray-btn);"></span>Cancelled</span>
+          <span class="cal-legend-item">🔒 CR Locked</span>
+        </div>
+      </div>
+
+      <!-- What-If Attendance Simulator -->
+      <div class="card sim-card">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title">What-If Attendance Simulator</div>
+            <div class="card-subtitle">Play with hypothetical data — never modifies real saved logs</div>
+          </div>
+          <span class="sim-badge">Play With Data</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="simScopeSelect">Simulate Scope</label>
+          <select id="simScopeSelect" class="select-input"></select>
+        </div>
+
+        <div class="sim-override-row">
+          <div>
+            <div style="font-size:13px;font-weight:700;">Custom Baseline Override</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">Test any hypothetical starting Attended / Conducted numbers</div>
+          </div>
+          <label class="toggle-switch" aria-label="Custom Baseline Override">
+            <input type="checkbox" id="simOverrideToggle" />
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+
+        <div class="sim-override-inputs" id="simOverrideBox">
+          <div>
+            <label class="form-label" for="simBaseAttended">Starting Attended</label>
+            <input type="number" id="simBaseAttended" class="text-input tabular" min="0" max="5000" value="0" />
+          </div>
+          <div>
+            <label class="form-label" for="simBaseConducted">Starting Conducted</label>
+            <input type="number" id="simBaseConducted" class="text-input tabular" min="0" max="5000" value="0" />
+          </div>
+        </div>
+
+        <div class="sim-control-block">
+          <div class="sim-slider-head">
+            <span style="color:var(--green-text);">If I attend next <strong>X</strong> classes</span>
+            <input type="number" id="simAttendNum" class="text-input sim-num-inline tabular" min="0" max="500" value="0" />
+          </div>
+          <input type="range" id="simAttendRange" class="range-slider" min="0" max="60" value="0" style="width:100%;accent-color:var(--green);" />
+        </div>
+
+        <div class="sim-control-block">
+          <div class="sim-slider-head">
+            <span style="color:var(--red-text);">If I miss next <strong>Y</strong> classes</span>
+            <input type="number" id="simMissNum" class="text-input sim-num-inline tabular" min="0" max="500" value="0" />
+          </div>
+          <input type="range" id="simMissRange" class="range-slider" min="0" max="60" value="0" style="width:100%;accent-color:var(--red);" />
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="btn btn-sm" id="simResetBtn">Reset Simulator</button>
+        </div>
+
+        <div id="simResultsContainer"></div>
+      </div>
+
+      <!-- Subject-Wise & Teacher-Wise Breakdown -->
+      <div class="segmented-control" role="tablist">
+        <button type="button" class="seg-btn active" id="segSubjectsBtn" role="tab" aria-selected="true">Subject-Wise (5)</button>
+        <button type="button" class="seg-btn" id="segTeachersBtn" role="tab" aria-selected="false">Teacher-Wise (5)</button>
+      </div>
+      <div id="statsBreakdownContainer"></div>
+    </section>
+
+    <!-- ==================== TAB 5: SETTINGS & BACKUP ==================== -->
+    <section id="tab-backup" class="tab-panel" aria-label="Settings and Data Backup">
+      <div class="card">
+        <div class="card-title-row" style="margin-bottom:4px;">
+          <div class="setting-title">Semester Date Range</div>
+          <button type="button" class="btn btn-sm" id="resetSemesterDatesBtn">Reset Default</button>
+        </div>
+        <div class="setting-desc">Controls "Week X of Y", outside-semester alerts, Full Semester filter, and semester-end projections.</div>
+        <div class="semester-dates-grid">
+          <div>
+            <label class="form-label" for="semStartInput">Semester Start Date</label>
+            <input type="date" id="semStartInput" class="text-input tabular" />
+          </div>
+          <div>
+            <label class="form-label" for="semEndInput">Semester End Date</label>
+            <input type="date" id="semEndInput" class="text-input tabular" />
+          </div>
+        </div>
+        <div class="storage-meta-bar tabular" id="semesterSummaryBar"></div>
+      </div>
+
+      <div class="card">
+        <div class="setting-row" style="padding-top:2px;">
+          <div>
+            <div class="setting-title">Minimum Required Attendance</div>
+            <div class="setting-desc">Used for Safe / Warning status, chart threshold lines &amp; alerts</div>
+          </div>
+          <span class="pill pill-blue tabular" id="targetDisplayBadge">75%</span>
+        </div>
+        <div class="range-row">
+          <input type="range" id="targetRangeInput" class="range-slider" min="50" max="100" step="1" value="75" />
+          <input type="number" id="targetNumberInput" class="text-input target-num-input tabular" min="1" max="100" value="75" />
+        </div>
+        <div class="preset-chips" id="targetPresetChips">
+          <button type="button" class="preset-chip" data-target="65">65%</button>
+          <button type="button" class="preset-chip" data-target="70">70%</button>
+          <button type="button" class="preset-chip" data-target="75">75%</button>
+          <button type="button" class="preset-chip" data-target="80">80%</button>
+          <button type="button" class="preset-chip" data-target="85">85%</button>
+          <button type="button" class="preset-chip" data-target="90">90%</button>
+        </div>
+
+        <div class="setting-row" style="margin-top:14px;padding-bottom:2px;">
+          <div>
+            <div class="setting-title">Dark Mode</div>
+            <div class="setting-desc">Switch between light and dark theme</div>
+          </div>
+          <label class="toggle-switch" aria-label="Dark Mode Toggle">
+            <input type="checkbox" id="darkModeToggle" />
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="setting-title">Backup &amp; Export</div>
+        <div class="setting-desc">Compatible with all previous PhysioTrack &amp; SWACHH JSON backups — preserves attendance, study notes, readiness status &amp; signed CR locks.</div>
+        <div class="storage-meta-bar tabular" id="storageMetaBar"></div>
+        <div class="backup-actions-grid">
+          <button type="button" id="exportJsonBtn" class="action-tile">
+            <div class="action-tile-icon" style="background:var(--primary-soft);color:var(--primary);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <div>
+              <div class="action-tile-title">Export Backup (JSON)</div>
+              <div class="action-tile-desc">Full backup including attendance, study notes, exam tags &amp; CR signatures</div>
+            </div>
+          </button>
+
+          <button type="button" id="importJsonBtn" class="action-tile">
+            <div class="action-tile-icon" style="background:var(--sub-neuro-bg);color:var(--sub-neuro);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div>
+              <div class="action-tile-title">Import Backup (JSON)</div>
+              <div class="action-tile-desc">Smart Merge or Full Restore with CR locks &amp; study notes intact</div>
+            </div>
+          </button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+
+          <button type="button" id="exportCsvBtn" class="action-tile">
+            <div class="action-tile-icon" style="background:var(--green-soft);color:var(--green-text);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <div>
+              <div class="action-tile-title">Export Attendance Sheet (CSV)</div>
+              <div class="action-tile-desc">Excel/Sheets log with Topic, Summary, Prep Status, Exam Tag &amp; CR Lock</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="card danger-card">
+        <div class="setting-title" style="color:var(--red-text);">Danger Zone</div>
+        <div class="setting-desc" style="margin-bottom:12px;">Permanently delete all saved attendance logs, CR locks, extra classes, and study notes.</div>
+        <button type="button" id="openResetModalBtn" class="btn btn-danger-outline btn-block">Reset All Data</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE 5-TAB BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bottom-nav-btn active" data-tab="today">
+        <span class="nav-icon-pill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+        <span>Today</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="weekly">
+        <span class="nav-icon-pill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="M9 10v12"/><path d="M15 10v12"/></svg></span>
+        <span>Weekly</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="notes">
+        <span class="nav-icon-pill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="16" y2="11"/></svg></span>
+        <span>Notes</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="stats">
+        <span class="nav-icon-pill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        <span>Stats</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="backup">
+        <span class="nav-icon-pill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span>Backup</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: ADD EXTRA / SUBSTITUTE CLASS -->
+  <div class="modal-backdrop" id="extraClassModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Add Extra / Substitute Class</h2>
+          <div class="card-subtitle" id="extraModalDateSub">Only applies to this date</div>
+        </div>
+        <button type="button" class="icon-btn" id="closeExtraModalBtn" aria-label="Close">✕</button>
+      </div>
+      <form id="extraClassForm">
+        <div class="form-group">
+          <label class="form-label" for="extraSubjectSelect">Subject</label>
+          <select id="extraSubjectSelect" class="select-input" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="extraTeacherSelect">Faculty / Teacher</label>
+          <select id="extraTeacherSelect" class="select-input" required></select>
+          <input type="text" id="extraCustomTeacherInput" class="text-input" placeholder="Enter guest / substitute faculty name..." style="display:none;margin-top:8px;" maxlength="80" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Class Timing</label>
+          <div class="time-inputs-grid">
+            <div><span class="card-subtitle">Start Time</span><input type="time" id="extraStartTime" class="text-input tabular" value="16:30" required /></div>
+            <div><span class="card-subtitle">End Time</span><input type="time" id="extraEndTime" class="text-input tabular" value="17:30" required /></div>
+          </div>
+          <div class="slot-presets" id="timeSlotPresets">
+            <button type="button" class="preset-chip" data-start="10:00" data-end="11:00">10–11 AM</button>
+            <button type="button" class="preset-chip" data-start="11:00" data-end="12:00">11–12 PM</button>
+            <button type="button" class="preset-chip" data-start="12:00" data-end="13:00">12–1 PM</button>
+            <button type="button" class="preset-chip" data-start="13:30" data-end="14:30">1:30–2:30</button>
+            <button type="button" class="preset-chip" data-start="14:30" data-end="15:30">2:30–3:30</button>
+            <button type="button" class="preset-chip" data-start="15:30" data-end="16:30">3:30–4:30</button>
+            <button type="button" class="preset-chip" data-start="16:30" data-end="17:30">4:30–5:30</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="extraStatusSelect">Initial Attendance Status</label>
+          <select id="extraStatusSelect" class="select-input">
+            <option value="attended">Attended</option>
+            <option value="absent">Absent</option>
+            <option value="">Unmarked (decide later)</option>
+            <option value="cancelled">Cancelled / No Class</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="extraTopicNoteInput">Topic Taught (Optional)</label>
+          <input type="text" id="extraTopicNoteInput" class="text-input" maxlength="500" placeholder="e.g., Special tests practical demonstration..." />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancelExtraModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Class</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT STUDY NOTE OR DAILY REMARK -->
+  <div class="modal-backdrop" id="editNoteModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="editNoteModalTitle">Edit Study Note</h2>
+          <div class="card-subtitle" id="editNoteModalSub">—</div>
+        </div>
+        <button type="button" class="icon-btn" id="closeEditNoteModalBtn" aria-label="Close">✕</button>
+      </div>
+      <form id="editNoteForm">
+        <div class="form-group" id="editNoteDateGroup" style="display:none;">
+          <div class="time-inputs-grid">
+            <div>
+              <label class="form-label" for="editNoteDateInput">Date</label>
+              <input type="date" id="editNoteDateInput" class="text-input tabular" />
+            </div>
+            <div>
+              <label class="form-label" for="editNoteSubjectSelect">Subject / Category</label>
+              <select id="editNoteSubjectSelect" class="select-input"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" id="editNoteTopicGroup">
+          <label class="form-label" for="editNoteTopicInput">Topic Title</label>
+          <input type="text" id="editNoteTopicInput" class="text-input" maxlength="500" placeholder="e.g., Colles' Fracture Management..." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="editNoteTextarea" id="editNoteSummaryLabel">Detailed Summary / Key Points (Optional)</label>
+          <textarea id="editNoteTextarea" class="text-input textarea-input" rows="5" maxlength="5000" placeholder="Key points, definitions, clinical tests, management steps, viva tips..."></textarea>
+        </div>
+
+        <div id="editNoteMetaGroup">
+          <div class="form-group">
+            <label class="form-label">Preparation Status</label>
+            <div class="prep-pill-row" id="editNoteStatusGroup">
+              <button type="button" class="prep-opt-btn active" data-prep="pending">Pending</button>
+              <button type="button" class="prep-opt-btn" data-prep="revising">Revising</button>
+              <button type="button" class="prep-opt-btn" data-prep="ready">✓ Ready</button>
+            </div>
+          </div>
+
+          <label class="cr-checkbox-row" for="editNoteImportantCheck" style="margin:8px 0 4px;">
+            <input type="checkbox" id="editNoteImportantCheck" />
+            <span>🔥 High-Yield / Exam Important</span>
+          </label>
+        </div>
+
+        <div class="modal-footer" style="margin-top:14px;">
+          <button type="button" class="btn" id="cancelEditNoteBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveEditNoteBtn">Save Note</button>
+        </div>
+        <button type="button" class="btn btn-danger-outline btn-block" id="deleteGeneralNoteBtn" style="display:none;margin-top:8px;">Delete This Note</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM PERMANENT CR LOCK -->
+  <div class="modal-backdrop" id="crLockConfirmModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">Permanently Lock Attendance?</h2>
+        <button type="button" class="icon-btn" id="closeCrLockModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="helper-banner warn" style="margin-top:0;margin-bottom:12px;">
+        <span><strong>Permanent Warning:</strong> Once locked, attendance entries and extra classes for this date can NEVER be modified. (Your personal study notes &amp; exam tags will stay editable.)</span>
+      </div>
+      <div style="font-size:13.5px;color:var(--text-secondary);margin-bottom:8px;" id="crLockPreviewDetails"></div>
+      <div class="cr-locked-sig-box">
+        <img id="crLockModalSigPreview" class="cr-locked-sig-img" alt="CR Signature Preview" style="max-height:105px;" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="cancelCrLockBtn">Go Back</button>
+        <button type="button" class="btn btn-green" id="confirmCrLockBtn">🔒 Confirm &amp; Lock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DOUBLE CONFIRMATION RESET -->
+  <div class="modal-backdrop" id="resetConfirmModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" style="color:var(--red-text);">Reset All Data?</h2>
+        <button type="button" class="icon-btn" id="closeResetModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div id="resetStep1">
+        <p style="font-size:14px;color:var(--text-secondary);margin-bottom:10px;"><strong>Step 1 of 2:</strong> This permanently erases all attendance logs, CR locks &amp; signatures, extra classes, and study notes.</p>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;" id="resetSummaryNote"></p>
+        <button type="button" class="btn btn-block" id="backupBeforeResetBtn" style="margin-bottom:10px;">Export JSON Backup First</button>
+        <div class="modal-footer" style="margin-top:8px;">
+          <button type="button" class="btn" id="cancelResetStep1Btn">Cancel</button>
+          <button type="button" class="btn btn-danger-outline" id="proceedResetStep2Btn">Continue</button>
+        </div>
+      </div>
+      <div id="resetStep2" style="display:none;">
+        <div class="helper-banner warn" style="margin-top:0;margin-bottom:14px;">
+          <span><strong>Step 2 of 2 (Final Warning):</strong> This action cannot be undone. Are you completely sure?</span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancelResetStep2Btn">Keep My Data</button>
+          <button type="button" class="btn btn-danger" id="finalResetConfirmBtn">Yes, Erase Everything</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM JSON IMPORT -->
+  <div class="modal-backdrop" id="importConfirmModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">Import Backup File</h2>
+        <button type="button" class="icon-btn" id="closeImportModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="helper-banner safe" style="margin-top:0;margin-bottom:10px;">
+        <span id="importPreviewText">Backup ready.</span>
+      </div>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">
+        <strong>Smart Merge</strong> integrates imported dates, study notes &amp; signed CR locks while keeping your existing locked days untouched.<br/>
+        <strong>Full Replace</strong> restores the exact backup file.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn btn-green btn-block" id="mergeImportBtn">Smart Merge (Preserve Existing + Add CR Locks)</button>
+        <button type="button" class="btn btn-primary btn-block" id="confirmImportBtn">Full Replace (Restore Exact Backup)</button>
+        <button type="button" class="btn btn-block" id="cancelImportBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite">
+    <div class="toast-pill" id="toastText"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
